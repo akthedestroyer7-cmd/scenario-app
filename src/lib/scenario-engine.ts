@@ -1,0 +1,37 @@
+import type { Scenario } from "./scenario-types";
+
+export function validateScenario(scenario: Scenario): string[] {
+  const errors: string[] = [];
+
+  if (!scenario.nodes[scenario.startNodeId]) {
+    errors.push(`Start node "${scenario.startNodeId}" does not exist.`);
+  }
+
+  for (const [key, node] of Object.entries(scenario.nodes)) {
+    if (node.id !== key) {
+      errors.push(`Node key "${key}" does not match its id "${node.id}".`);
+    }
+
+    if (node.kind === "situation") {
+      if (node.choices.length < 2) {
+        errors.push(`Node "${node.id}" needs at least 2 choices.`);
+      }
+      if (!node.choices.some((c) => c.quality === "best")) {
+        errors.push(`Node "${node.id}" has no "best" choice.`);
+      }
+      for (const choice of node.choices) {
+        if (!scenario.nodes[choice.nextNodeId]) {
+          errors.push(
+            `Choice "${choice.id}" in "${node.id}" points to missing node "${choice.nextNodeId}".`
+          );
+        }
+      }
+    }
+  }
+
+  if (!Object.values(scenario.nodes).some((n) => n.kind === "outcome")) {
+    errors.push("Scenario has no outcome node.");
+  }
+
+  return errors;
+}
