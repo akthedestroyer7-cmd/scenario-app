@@ -1,4 +1,4 @@
-import type { Scenario } from "../../../lib/scenario-types";
+import type { Scenario } from "@/lib/scenario-types";
 
 export const chokingAdult: Scenario = {
   id: "choking-adult-01",
