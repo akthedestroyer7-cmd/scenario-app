@@ -34,6 +34,10 @@ export default function ScenarioPlayer({ scenario }: { scenario: Scenario }) {
     setPicked(null);
   }
 
+  function handleRetry() {
+    setPicked(null);
+  }
+
   function handleRestart() {
     setNodeId(scenario.startNodeId);
     setPicked(null);
@@ -95,16 +99,26 @@ export default function ScenarioPlayer({ scenario }: { scenario: Scenario }) {
         })}
       </div>
 
-      {picked && (
+        {picked && (
         <div className="space-y-3">
           <p className="font-semibold">{qualityLabels[picked.quality]}</p>
           <p>{picked.feedback}</p>
-          <button
-            onClick={handleContinue}
-            className="rounded-lg bg-teal-600 px-4 py-2 font-semibold text-white hover:bg-teal-700"
-          >
-            Continue
-          </button>
+          <div className="flex flex-wrap gap-3">
+            {picked.quality === "harmful" && (
+              <button
+                onClick={handleRetry}
+                className="rounded-lg border border-teal-500 px-4 py-2 font-semibold hover:bg-teal-500/10"
+              >
+                Try this step again
+              </button>
+            )}
+            <button
+              onClick={handleContinue}
+              className="rounded-lg bg-teal-600 px-4 py-2 font-semibold text-white hover:bg-teal-700"
+            >
+              {picked.quality === "harmful" ? "See what happens" : "Continue"}
+            </button>
+          </div>
         </div>
       )}
     </div>
