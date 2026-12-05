@@ -46,3 +46,9 @@ export function getScenarioStatus(
 
   return { kind: "scheduled", dueAt: new Date(earliest) };
 }
+
+// A scenario counts as "mastered" once every skill in it has been passed
+// three times in a row (box 3 or higher, i.e. a 7-day review interval).
+export function isMastered(skills: string[], progress: ProgressMap): boolean {
+  return skills.length > 0 && skills.every((s) => (progress[s]?.box ?? 0) >= 3);
+}

@@ -1,8 +1,16 @@
+import { Info } from "lucide-react";
+
 export default function DraftBanner() {
   return (
-    <p className="rounded-lg border border-amber-500 bg-amber-500/15 p-3 text-sm">
-      Draft content for development only. Not yet reviewed by a certified
-      instructor. Do not rely on it for real emergencies.
-    </p>
+    <div
+      role="note"
+      className="flex gap-3 rounded-xl border border-line bg-zinc-900/60 p-3 text-sm text-muted"
+    >
+      <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden />
+      <p>
+        Draft content for development only. Not yet reviewed by a certified
+        instructor. Do not rely on it for real emergencies.
+      </p>
+    </div>
   );
 }

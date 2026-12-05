@@ -6,6 +6,8 @@ export const cardiacCollapse: Scenario = {
   category: "cardiac",
   difficulty: 2,
   estimatedMinutes: 4,
+  summary: "Someone collapses at the gym and is not moving. Can you get help moving and start CPR?",
+  setting: "public",
   skills: ["check-responsiveness", "call-for-help", "hands-only-cpr", "use-aed"],
   startNodeId: "start",
   sources: [
@@ -19,11 +21,13 @@ export const cardiacCollapse: Scenario = {
     start: {
       kind: "situation",
       id: "start",
+      patientState: { label: "Collapsed, motionless", severity: "worsening" },
       narrative:
         "You're at the gym. A man on a nearby treadmill suddenly falls and lies motionless on the floor.",
       choices: [
         {
           id: "start-check",
+          milestone: "recognize",
           text: "Make sure the area is safe, then tap his shoulders and shout, \"Are you OK?\"",
           quality: "best",
           feedback:
@@ -50,11 +54,14 @@ export const cardiacCollapse: Scenario = {
     "no-response": {
       kind: "situation",
       id: "no-response",
+      patientState: { label: "Unresponsive, not breathing normally", severity: "critical" },
+      distraction: 'Someone calls out, "Do not touch him, wait for the ambulance!"',
       narrative:
         "He doesn't respond. He isn't breathing, or only gasps occasionally. People are gathering around you.",
       choices: [
         {
           id: "nr-call",
+          milestone: "call-911",
           text: "Point at one person: \"Call 911!\" Point at another: \"Get an AED!\" Then begin helping him.",
           quality: "best",
           feedback:
@@ -63,6 +70,7 @@ export const cardiacCollapse: Scenario = {
         },
         {
           id: "nr-run",
+          milestone: "call-911",
           text: "Run to the front desk to call 911 yourself.",
           quality: "acceptable",
           feedback:
@@ -82,11 +90,13 @@ export const cardiacCollapse: Scenario = {
     "start-cpr": {
       kind: "situation",
       id: "start-cpr",
+      patientState: { label: "Needs compressions now", severity: "critical" },
       narrative:
         "Someone is calling 911 and another person has gone for the AED. You kneel beside him.",
       choices: [
         {
           id: "cpr-push",
+          milestone: "first-intervention",
           text: "Put the heel of your hand on the center of his chest and push hard and fast, about 100 to 120 times a minute, letting the chest rise fully between pushes.",
           quality: "best",
           feedback:
@@ -114,6 +124,7 @@ export const cardiacCollapse: Scenario = {
     aed: {
       kind: "situation",
       id: "aed",
+      patientState: { label: "Compressions in progress", severity: "worsening" },
       narrative:
         "You keep pushing. The AED arrives and the person who brought it looks at you for direction.",
       choices: [

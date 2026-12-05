@@ -55,6 +55,13 @@ export function validateScenario(scenario: Scenario): string[] {
     errors.push("Scenario has no outcome node.");
   }
 
+  if (
+    scenario.review.status === "reviewed" &&
+    (!scenario.review.reviewedBy || !scenario.review.reviewedOn)
+  ) {
+    errors.push('A "reviewed" scenario must name who reviewed it and when.');
+  }
+
   const reachable = findReachableNodes(scenario);
   for (const id of Object.keys(scenario.nodes)) {
     if (!reachable.has(id)) {
