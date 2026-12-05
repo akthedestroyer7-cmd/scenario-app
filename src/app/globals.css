@@ -47,3 +47,8 @@ html[data-reduced-motion="true"] *::after {
     transition: none !important;
   }
 }
+
+/* Focused HUD: hide site navigation and footer while a scenario is running. */
+body[data-hud="true"] .site-chrome {
+  display: none;
+}

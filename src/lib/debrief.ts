@@ -3,6 +3,7 @@ import type { Choice, Milestone, Scenario } from "./scenario-types";
 export interface Attempt {
   choice: Choice;
   atSec: number;
+  nodeId?: string;
 }
 
 export const MILESTONES: Milestone[] = [

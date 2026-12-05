@@ -17,15 +17,22 @@ export default function Debrief({
   outcome,
   attempts,
   hesitations,
+  replaying,
   onRestart,
+  onReplay,
 }: {
   scenario: Scenario;
   outcome: OutcomeNode;
   attempts: Attempt[];
   hesitations: number;
+  replaying: boolean;
   onRestart: () => void;
+  onReplay: (nodeId: string) => void;
 }) {
-  const { timeline, critical, minor } = buildDebrief(scenario, attempts);
+  const { timeline } = buildDebrief(scenario, attempts);
+  const critical = attempts.filter((a) => a.choice.quality === "harmful");
+  const minor = attempts.filter((a) => a.choice.quality === "acceptable");
+  const { review } = scenario;
 
   return (
     <div className="space-y-4">
@@ -34,6 +41,12 @@ export default function Debrief({
           {outcome.result === "good" ? "Well done" : "Let's review"}
         </h2>
         <p className="text-muted">{outcome.summary}</p>
+        {replaying && (
+          <p className="text-sm text-muted">
+            This was a replay of one decision, so it was not added to your
+            review schedule.
+          </p>
+        )}
       </div>
 
       {timeline.length > 0 && (
@@ -59,13 +72,24 @@ export default function Debrief({
         {critical.length === 0 ? (
           <p className="text-sm text-muted">None this run.</p>
         ) : (
-          <ul className="space-y-3 text-sm">
-            {critical.map((c, i) => (
-              <li key={`${c.id}-${i}`}>
-                <p className="font-medium text-rose-300">{c.text}</p>
-                <p className="text-muted">{c.feedback}</p>
-              </li>
-            ))}
+          <ul className="space-y-4 text-sm">
+            {critical.map((a, i) => {
+              const target = a.nodeId;
+              return (
+                <li key={`${a.choice.id}-${i}`} className="space-y-1">
+                  <p className="font-medium text-rose-300">{a.choice.text}</p>
+                  <p className="text-muted">{a.choice.feedback}</p>
+                  {target && (
+                    <button
+                      onClick={() => onReplay(target)}
+                      className="text-sky-400 hover:underline"
+                    >
+                      Replay this decision
+                    </button>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </Section>
@@ -73,10 +97,10 @@ export default function Debrief({
       {minor.length > 0 && (
         <Section title="Efficiency improvements">
           <ul className="space-y-3 text-sm">
-            {minor.map((c, i) => (
-              <li key={`${c.id}-${i}`}>
-                <p className="font-medium text-amber-300">{c.text}</p>
-                <p className="text-muted">{c.feedback}</p>
+            {minor.map((a, i) => (
+              <li key={`${a.choice.id}-${i}`}>
+                <p className="font-medium text-amber-300">{a.choice.text}</p>
+                <p className="text-muted">{a.choice.feedback}</p>
               </li>
             ))}
           </ul>
@@ -98,16 +122,37 @@ export default function Debrief({
         </ul>
       </Section>
 
+      <details className="rounded-2xl border border-line bg-surface p-4 text-sm">
+        <summary className="cursor-pointer font-medium">
+          Sources and review
+        </summary>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-muted">
+          {scenario.sources.map((s) => (
+            <li key={s.title}>
+              {s.organization}: {s.title}
+              {s.year ? ` (${s.year})` : ""}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-muted">
+          {review.status === "reviewed" && review.reviewedBy
+            ? `Reviewed by ${review.reviewedBy}${
+                review.reviewedOn ? ` on ${review.reviewedOn}` : ""
+              }.`
+            : "Not yet reviewed by a certified instructor."}
+        </p>
+      </details>
+
       <div className="flex flex-wrap gap-3">
         <button
           onClick={onRestart}
-          className="rounded-lg bg-sky-500 px-4 py-2 font-semibold text-zinc-950 hover:bg-sky-400"
+          className="rounded-lg bg-cyan-500 px-4 py-2 font-semibold text-zinc-950 transition hover:bg-cyan-400 active:scale-[0.98]"
         >
           Try again
         </button>
         <Link
           href="/"
-          className="rounded-lg border border-line px-4 py-2 font-medium hover:bg-surface-hover"
+          className="rounded-lg border border-line px-4 py-2 font-medium transition hover:bg-surface-hover active:scale-[0.98]"
         >
           All scenarios
         </Link>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useSettings } from "@/components/SettingsProvider";
+import { analyzeTaps } from "@/lib/rhythm";
 
 const TARGET_BPM = 110;
 
@@ -44,7 +45,7 @@ function CompressionDrill() {
     setTaps((prev) => {
       const last = prev[prev.length - 1];
       const fresh = last !== undefined && now - last > 2000 ? [] : prev;
-      return [...fresh, now].slice(-9);
+      return [...fresh, now].slice(-40);
     });
   }
 
@@ -84,6 +85,8 @@ function CompressionDrill() {
         : bpm > 120
           ? "Too fast"
           : "In range";
+
+  const stats = analyzeTaps(taps);
 
   return (
     <section className="space-y-4 rounded-2xl border border-line bg-surface p-5">
@@ -138,6 +141,18 @@ function CompressionDrill() {
             </div>
             <p aria-live="polite" className="text-sm">
               {bpm === null ? verdict : `${bpm} per minute · ${verdict}`}
+            </p>
+            {stats && (
+              <p className="text-sm text-muted">
+                Steadiness {stats.consistency}%
+                {stats.drift !== null &&
+                  ` · ${stats.drift > 0 ? "+" : ""}${stats.drift} per minute from first half to second half`}
+              </p>
+            )}
+            <p className="text-xs text-muted">
+              Based on tap timing only. Compression depth and chest recoil
+              cannot be measured on a screen, so practice those in a certified
+              course.
             </p>
           </>
         )}

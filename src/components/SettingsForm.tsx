@@ -18,7 +18,7 @@ export default function SettingsForm() {
 
   return (
     <div className="space-y-8">
-      <fieldset className="space-y-3">
+      <fieldset className="min-w-0 space-y-3">
         <legend className="mb-2 text-lg font-semibold">Practice mode</legend>
         {(Object.keys(MODE_INFO) as Mode[]).map((mode) => (
           <label
@@ -33,7 +33,7 @@ export default function SettingsForm() {
               onChange={() => update({ mode })}
               className="mt-1"
             />
-            <span>
+            <span className="min-w-0">
               <span className="block font-medium">{MODE_INFO[mode].label}</span>
               <span className="block text-sm text-muted">
                 {MODE_INFO[mode].blurb}
@@ -43,7 +43,7 @@ export default function SettingsForm() {
         ))}
       </fieldset>
 
-      <fieldset className="space-y-3">
+      <fieldset className="min-w-0 space-y-3">
         <legend className="mb-2 text-lg font-semibold">Accessibility</legend>
         <label className="flex items-center gap-3">
           <input
